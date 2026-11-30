@@ -174,11 +174,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .explain h3 { font-size: 26px; margin-bottom: 10px; }
 .explain ul { padding-left: 1.2em; color: #C9D1E6; }
 .explain li b { color: var(--gold-soft); }
-.pairs { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-.pair { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.han { font-size: 40px; width: 76px; height: 76px; display: grid; place-items: center; background: var(--card); color: var(--ink); border-radius: 12px; }
+.pairs { display: flex; gap: 14px; justify-content: center; flex-wrap: nowrap; }
+.pair { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 1 76px; min-width: 0; }
+.han { font-size: clamp(26px, 8.5vw, 40px); width: 100%; aspect-ratio: 1; display: grid; place-items: center; background: var(--card); color: var(--ink); border-radius: 12px; }
 .arrow { color: var(--gold); font-size: 18px; line-height: 1; }
-.zy { font-size: 30px; width: 60px; height: 60px; display: grid; place-items: center; border: 2px dashed var(--gold); border-radius: 12px; color: var(--gold-soft); animation: pop 4s ease-in-out infinite; }
+.zy { font-size: clamp(20px, 6.5vw, 30px); width: 80%; aspect-ratio: 1; display: grid; place-items: center; border: 2px dashed var(--gold); border-radius: 12px; color: var(--gold-soft); animation: pop 4s ease-in-out infinite; }
 .pair:nth-child(2) .zy { animation-delay: .25s; }
 .pair:nth-child(3) .zy { animation-delay: .5s; }
 .pair:nth-child(4) .zy { animation-delay: .75s; }
@@ -453,7 +453,8 @@ table.list .mail-cell { min-width: 180px; }
   .facts { margin-top: -40px; }
   .route { grid-template-columns: 1fr; gap: 72px; padding-top: 72px; }
   .route::before { display: none; }
-  .explain { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
+  .explain { grid-template-columns: 1fr; padding: 24px 20px; gap: 24px; }
+  .pairs { gap: 10px; }
   .chain li { grid-template-columns: 34px 1fr; }
   .chain .to { display: none; }
   .chain .recv { grid-column: 2; }
@@ -521,3 +522,8 @@ table.list td:first-child { white-space: nowrap; }
 .sheet-preview { margin-top: 12px; max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .sheet-preview table.list th { position: sticky; top: 0; background: #E8F0E3; }
 .sheet-preview table.list td, .sheet-preview table.list th { white-space: nowrap; font-size: 13px; }
+/* 後台：配對預設遮住 */
+.chain.concealed li > :not(.pos) { filter: blur(7px); user-select: none; }
+.chain.concealed li { pointer-events: none; }
+#chain-spoiler { display: block; margin: 8px 0 12px; }
+table.list td[data-label="暱稱"] { white-space: nowrap; }

@@ -121,6 +121,10 @@ function render() {
 
   const chain = $('#chain');
   chain.replaceChildren();
+  const hasChain = d.draw.state === 'ready';
+  $('#chain-toggle').hidden = !hasChain;
+  $('#chain-spoiler').hidden = !hasChain || chainShown;
+  applyChainVisibility();
   if (d.draw.state === 'ready') {
     $('#chain-note').textContent = `配對於 ${fmtShort(d.draw.createdAt)} 產生，共 ${d.draw.size} 人，之後不會再變動。現場請依序交換：每一位把禮物交給下一位，最後一位交給第 1 位。`;
     for (const c of d.chain) {
@@ -138,10 +142,23 @@ function render() {
   }
 }
 
+// 配對預設遮住（主辦人也可能是參加者），每次重新整理頁面都會再遮住
+let chainShown = false;
+function applyChainVisibility() {
+  const list = $('#chain');
+  list.classList.toggle('concealed', !chainShown);
+  list.setAttribute('aria-hidden', String(!chainShown));
+  const btn = $('#chain-toggle');
+  btn.textContent = chainShown ? '隱藏配對' : '顯示配對';
+  btn.setAttribute('aria-pressed', String(chainShown));
+}
+$('#chain-toggle').addEventListener('click', () => { chainShown = !chainShown; applyChainVisibility(); $('#chain-spoiler').hidden = chainShown; });
+
 $('#filter').addEventListener('input', () => data && render());
 $('#refresh').addEventListener('click', () => load());
 $('#export').addEventListener('click', () => {
   if (!data) return;
+  if (data.chain.length && !confirm('匯出的檔案會包含完整配對（誰送給誰）。如果你也有參加，打開檔案就會看到誰抽到你。確定要匯出嗎？')) return;
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const recv = new Map(data.chain.map((c) => [c.giver.id, c]));
   const lines = [['No', '暱稱', 'Email', '願望注音', '報名時間', '最後修改', '拆信時間', '接力順序', '送給'].map(esc).join(',')];

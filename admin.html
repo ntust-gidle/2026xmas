@@ -73,9 +73,10 @@
     </section>
 
     <section class="panel" aria-labelledby="chain-h">
-      <h2 id="chain-h">接力順序（完整配對）</h2>
+      <div class="card-head"><h2 id="chain-h">接力順序（完整配對）</h2><button class="btn btn-ghost btn-sm" type="button" id="chain-toggle" aria-controls="chain" aria-pressed="false" hidden>顯示配對</button></div>
       <p class="muted small" id="chain-note"></p>
-      <ol class="chain" id="chain"></ol>
+      <p class="alert alert-warn small" id="chain-spoiler" hidden>配對已先遮住。主辦人如果也有參加，看了就會知道誰抽到自己；需要時再按「顯示配對」。</p>
+      <ol class="chain concealed" id="chain" aria-hidden="true"></ol>
     </section>
   </div>
 </main>
