@@ -208,7 +208,7 @@ function onSuccess(res) {
   if (res.mailEnabled) {
     const note = $('#r-mail');
     note.hidden = false;
-    note.lastElementChild.textContent = `確認信會寄到 ${res.emailMasked}；換裝置時也可以用 Email 找回這張卡。`;
+    note.lastElementChild.textContent = `確認信會寄到 ${res.emailMasked}；換裝置時也可以用 Email 找回這張卡。沒看到信的話，請檢查垃圾郵件匣，並按「不是垃圾郵件」，之後的拆信通知才不會漏掉。`;
   } else {
     $('#r-keep').hidden = false;
   }
