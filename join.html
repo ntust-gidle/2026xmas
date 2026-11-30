@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>寫一封願望信 · NTUST｜聖誕交換大賞</title>
+<meta name="theme-color" content="#141F3B">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/join.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="band">
+  <div class="flakes" id="flakes" aria-hidden="true"></div>
+  <nav class="topbar" aria-label="主選單">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="#FFFBF2"/><path d="M3 7l9 7 9-7" fill="none" stroke="#C2362C" stroke-width="2"/></svg></span><span class="brand-text">NTUST｜聖誕交換大賞</span></a>
+    <div class="nav"><a href="join.html" aria-current="page">我要報名</a><a href="cards.html">願望卡入口</a></div>
+  </nav>
+  <div class="band-in">
+    <p class="kicker" id="band-kicker">STEP 1 · 投遞願望</p>
+    <h1 id="band-title">寫一封願望信</h1>
+    <p id="band-sub">報名截止：12/10（四）23:59 · 12/11（五）12:00 前都能修改</p>
+  </div>
+  <svg class="band-hills" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C80 10 160 40 240 22 S360 18 400 26 V46 H0Z" fill="#5872A4"/><path d="M0 40 C100 30 200 44 300 34 S380 36 400 38 V46 H0Z" fill="#F6EFE1"/></svg>
+</header>
+
+<main class="page narrow" id="main">
+  <div class="loading" id="loading">正在確認報名狀態…</div>
+
+  <!-- 已在本機報名過的提醒 -->
+  <div class="alert alert-info" id="already" hidden>
+    <div class="grow">這台裝置已經有一張願望卡：<b id="already-name"></b>。<br>
+      <a id="already-link" href="cards.html">開啟我的願望卡</a>，或繼續替別人報名。</div>
+  </div>
+
+  <!-- 報名已截止 -->
+  <section class="panel" id="closed" hidden>
+    <h2>報名已經截止囉</h2>
+    <p class="muted" id="closed-msg">報名在 12/10（四）23:59 截止。已報名的人可以到願望卡入口查看或修改願望。</p>
+    <div class="actions"><a class="btn btn-red" href="cards.html">願望卡入口</a><a class="btn btn-ghost" href="./">回首頁</a></div>
+  </section>
+
+  <!-- 報名表單 -->
+  <form class="panel" id="form" novalidate hidden>
+    <div class="alert alert-error" id="form-error" role="alert" tabindex="-1" hidden>
+      <div class="grow"><span id="form-error-msg"></span></div>
+    </div>
+    <div class="alert alert-info draft-note" id="draft-note" hidden>
+      <span>已幫你還原上次還沒送出的內容。</span>
+      <button type="button" class="link-btn" id="draft-clear">清空重寫</button>
+    </div>
+
+    <div class="field">
+      <label for="nickname">暱稱 <span class="hint">只有主辦人看得到，最多 20 字</span></label>
+      <input class="input" id="nickname" name="nickname" type="text" autocomplete="nickname" maxlength="40" required aria-describedby="nickname-err">
+      <p class="err" id="nickname-err" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="email">Email <span class="hint" id="email-hint">用來寄確認信、結果信和找回連結</span></label>
+      <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="email-hint email-err">
+      <p class="err" id="email-err" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="wish">願望注音 <span class="counter" id="counter" aria-live="polite">0 / 80</span></label>
+      <input class="input wish-input" id="wish" name="wish" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" lang="zh-Hant-TW" required aria-describedby="wish-help wish-err">
+      <p class="example" id="wish-help">取禮物名稱每個字的第一個注音，不寫聲調。例：<span class="ex-han">絨毛玩偶</span> → <span class="ex-zy">ㄖㄇㄨㄡ</span></p>
+      <p class="err" id="wish-err" hidden></p>
+      <p class="pad-label" id="pad-label">注音鍵盤（點按輸入）</p>
+      <div class="pad" id="pad" role="group" aria-labelledby="pad-label"></div>
+    </div>
+
+    <div class="letter" aria-labelledby="preview-h">
+      <p class="to"><span id="preview-h">即時預覽 · 抽到你的人會看到</span><span id="preview-count"></span></p>
+      <ul class="tiles" id="preview" aria-live="off"></ul>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn btn-red btn-block" type="submit" id="submit">投遞願望 ✉</button>
+      <p class="form-note">送出即表示同意主辦單位使用暱稱與 Email 進行本活動聯繫。</p>
+    </div>
+  </form>
+
+  <!-- 投遞成功 -->
+  <section id="success" hidden aria-labelledby="receipt-h">
+    <div class="sending" id="sending" aria-hidden="true">
+      <div class="sending-env"><img class="env" src="img/envelope-closed.png" alt=""><img class="seal" src="img/wax-seal.png" alt=""></div>
+    </div>
+    <div class="receipt" id="receipt" hidden tabindex="-1">
+      <div class="postmark" aria-hidden="true">NTUST<br>2026.12<br>交換大賞</div>
+      <p class="no">投遞收據 No.<span id="r-no"></span></p>
+      <h2 id="receipt-h"><span id="r-name"></span> 的願望信已寄出</h2>
+      <ul class="tiles" id="r-tiles"></ul>
+      <ol class="track" aria-label="活動進度">
+        <li class="done"><i aria-hidden="true">✓</i>報名許願</li>
+        <li class="cur"><i aria-hidden="true">2</i>12/11 拆信</li>
+        <li><i aria-hidden="true">3</i>12/23 交換</li>
+      </ol>
+
+      <h3 class="small muted" id="link-h">你的私人願望卡連結</h3>
+      <div class="linkbox">
+        <input id="r-link" type="text" readonly aria-labelledby="link-h">
+        <button class="btn btn-red btn-sm" type="button" id="r-copy">複製連結</button>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" id="r-open" href="#">開啟願望卡</a>
+        <button class="btn btn-ghost" type="button" id="r-ics">加入行事曆</button>
+      </div>
+      <p class="note" id="r-mail" hidden><span class="ic" aria-hidden="true">✉</span><span></span></p>
+      <p class="note"><span class="ic" aria-hidden="true">📌</span><span>這張卡已自動保存在這台裝置，之後到「願望卡入口」就能找到。</span></p>
+      <div class="keep" id="r-keep" hidden>
+        <h3>請務必保存這個連結</h3>
+        <p>目前沒有開啟寄信功能，換手機或清除瀏覽器資料後只能靠這個連結找回願望卡：</p>
+        <ul>
+          <li>按「複製連結」，貼到記事本或傳給自己</li>
+          <li>或 <button type="button" class="link-btn" id="r-backup">下載連結備份檔</button></li>
+        </ul>
+      </div>
+      <div class="actions"><a class="btn btn-ghost" href="join.html" id="r-again">替別人報名</a></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

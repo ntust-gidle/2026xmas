@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NTUST｜聖誕交換大賞</title>
+<meta name="description" content="把想要的禮物寫成注音密碼投進郵筒，12/11 拆信抽題，12/23 現場交換、揭曉答案。">
+<meta name="theme-color" content="#141F3B">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="preload" href="fonts/chenyu-title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="hero" id="hero">
+  <div class="kb" aria-hidden="true">
+    <div class="art"></div>
+    <svg class="fx" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".85"/><stop offset=".4" stop-color="#FFC861" stop-opacity=".35"/><stop offset="1" stop-color="#FFC861" stop-opacity="0"/></radialGradient>
+        <radialGradient id="moonGlow"><stop offset=".45" stop-color="#FFF3D2" stop-opacity="0"/><stop offset=".55" stop-color="#FFF3D2" stop-opacity=".35"/><stop offset="1" stop-color="#FFF3D2" stop-opacity="0"/></radialGradient>
+        <g id="spark"><path d="M0-7 L1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#FFF1C9"/></g>
+        <g id="env"><rect x="-17" y="-12" width="34" height="24" rx="2" fill="#FBF3E2"/><path d="M-17-12 L0 2 17-12" fill="none" stroke="#CDB98F" stroke-width="1.6"/><circle cx="0" cy="2" r="4" fill="#C2362C"/></g>
+        <path id="fly" d="M180 -40 C330 40 470 60 555 80 S700 120 760 170 S890 250 975 322 S1020 380 1030 402"/>
+      </defs>
+      <circle class="moonpulse" cx="1078" cy="110" r="150" fill="url(#moonGlow)"/>
+      <g class="sparks">
+        <use href="#spark" x="157" y="88"/><use href="#spark" x="47" y="152"/><use href="#spark" x="503" y="50"/>
+        <use href="#spark" x="905" y="105"/><use href="#spark" x="1228" y="52"/><use href="#spark" x="100" y="260"/>
+        <use href="#spark" x="330" y="160"/><use href="#spark" x="690" y="30"/><use href="#spark" x="420" y="250"/>
+      </g>
+      <g class="lamps">
+        <circle cx="1112" cy="457" r="46" fill="url(#glow)"/><circle cx="1188" cy="457" r="46" fill="url(#glow)"/>
+        <circle cx="925" cy="490" r="70" fill="url(#glow)"/><circle cx="971" cy="395" r="34" fill="url(#glow)"/>
+        <circle cx="978" cy="465" r="30" fill="url(#glow)"/><circle cx="1240" cy="457" r="30" fill="url(#glow)"/>
+      </g>
+      <g class="village">
+        <circle cx="206" cy="398" r="14" fill="url(#glow)"/><circle cx="178" cy="428" r="12" fill="url(#glow)"/>
+        <circle cx="240" cy="440" r="12" fill="url(#glow)"/><circle cx="290" cy="440" r="12" fill="url(#glow)"/>
+      </g>
+      <g class="bulbs">
+        <circle cx="1012" cy="294" r="9" fill="url(#glow)"/><circle cx="1040" cy="268" r="9" fill="url(#glow)"/>
+        <circle cx="1067" cy="300" r="9" fill="url(#glow)"/><circle cx="1092" cy="330" r="9" fill="url(#glow)"/>
+        <circle cx="1121" cy="360" r="9" fill="url(#glow)"/><circle cx="1150" cy="376" r="9" fill="url(#glow)"/>
+        <circle cx="1181" cy="392" r="9" fill="url(#glow)"/><circle cx="1212" cy="405" r="9" fill="url(#glow)"/>
+      </g>
+      <g class="smoke" fill="#EEF0F6">
+        <circle cx="1240" cy="128" r="12"/><circle cx="1240" cy="128" r="12"/><circle cx="1240" cy="128" r="12"/>
+      </g>
+      <g class="flyer">
+        <g><use href="#env"/><animateTransform attributeName="transform" type="rotate" values="-12;10;-12" dur="2.6s" repeatCount="indefinite"/></g>
+        <animateMotion dur="7s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".35 0 .65 1"><mpath href="#fly"/></animateMotion>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="7s" repeatCount="indefinite"/>
+      </g>
+    </svg>
+  </div>
+  <div class="flakes" id="flakes" aria-hidden="true"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <nav class="topbar" aria-label="主選單">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="#FFFBF2"/><path d="M3 7l9 7 9-7" fill="none" stroke="#C2362C" stroke-width="2"/></svg></span><span class="brand-text">NTUST｜聖誕交換大賞</span></a>
+    <div class="nav"><a href="join.html">我要報名</a><a href="cards.html">願望卡入口</a></div>
+  </nav>
+
+  <div class="hero-copy" id="main">
+    <p class="eyebrow">你的願望 我幫你實現</p>
+    <h1><span class="h1-en">NTUST</span><br>聖誕<em>交換</em>大賞</h1>
+    <p class="lead">把想要的禮物寫成注音密碼，投進郵筒。<br>12/11 拆信抽題，12/23 現場交換、揭曉答案。</p>
+    <div class="ticket" id="ticket" aria-live="polite">
+      <span class="pill" id="phase-pill">讀取中…</span>
+      <span class="count" id="countdown"></span>
+      <p class="ticket-msg" id="ticket-msg" hidden></p>
+      <div class="btns">
+        <a class="btn btn-red" id="cta-join" href="join.html">✉ 我要報名</a>
+        <a class="btn btn-ghost" id="cta-card" href="cards.html">願望卡入口</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="facts" aria-label="活動資訊">
+    <dl class="facts-in">
+      <div class="fact"><dt>報名截止</dt><dd><strong>12/10（四）</strong><span>23:59 前投遞</span></dd></div>
+      <div class="fact"><dt>開放抽籤</dt><dd><strong>12/11（五）</strong><span>12:00 起拆信</span></dd></div>
+      <div class="fact"><dt>現場交換</dt><dd><strong>12/23（三）</strong><span>16:00–18:00</span></dd></div>
+      <div class="fact"><dt>禮物預算</dt><dd><strong>NT$300～500</strong><span>依注音線索準備</span></dd></div>
+      <div class="fact"><dt>地點</dt><dd><strong id="fact-location">地點另行通知</strong><span>公布後會更新</span></dd></div>
+    </dl>
+  </section>
+
+  <div class="wrap">
+    <section aria-labelledby="route-h">
+      <h2 class="sec-h" id="route-h">三站郵務路線</h2>
+      <p class="sec-sub">從投遞到揭曉，願望卡會一路告訴你現在在哪一站、下一步什麼時候開始。</p>
+      <ol class="route">
+        <li class="stop" data-stop="open">
+          <div class="ic"><img src="img/icon-1-wish.png" alt="" width="96" height="96"></div>
+          <h3>報名許願</h3><p class="when">即日起 – 12/10（四）23:59</p>
+          <p>寫下暱稱、Email 和注音願望，投進郵筒，拿到你的專屬願望卡連結。12/11 12:00 前都能修改願望。</p>
+          <span class="chip" data-chip>即將開始</span>
+        </li>
+        <li class="stop" data-stop="draw">
+          <div class="ic"><img src="img/icon-2-draw.png" alt="" width="96" height="96"></div>
+          <h3>拆信抽題</h3><p class="when">12/11（五）12:00 起</p>
+          <p>打開同一張願望卡，點封蠟拆信，抽到一位同學的注音線索，猜猜看他想要什麼禮物。</p>
+          <span class="chip" data-chip>12/11 開始</span>
+        </li>
+        <li class="stop" data-stop="exchange">
+          <div class="ic"><img src="img/icon-3-exchange.png" alt="" width="96" height="96"></div>
+          <h3>現場交換</h3><p class="when">12/23（三）16:00–18:00</p>
+          <p>帶著 NT$300～500 的禮物到現場，依接力順序一位接一位交換，當場揭曉答案。</p>
+          <span class="chip" data-chip>地點另行通知</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="explain" aria-labelledby="explain-h">
+      <div>
+        <h3 id="explain-h">注音願望怎麼寫？</h3>
+        <ul>
+          <li>取禮物名稱<b>每個字的第一個注音</b></li>
+          <li>不用寫聲調，1～80 個注音都可以</li>
+          <li>抽到的人依自己的理解準備禮物，現場再揭曉</li>
+        </ul>
+      </div>
+      <div class="pairs" role="img" aria-label="範例：絨毛玩偶寫成 ㄖㄇㄨㄡ">
+        <div class="pair" aria-hidden="true"><div class="han">絨</div><span class="arrow">↓</span><div class="zy">ㄖ</div></div>
+        <div class="pair" aria-hidden="true"><div class="han">毛</div><span class="arrow">↓</span><div class="zy">ㄇ</div></div>
+        <div class="pair" aria-hidden="true"><div class="han">玩</div><span class="arrow">↓</span><div class="zy">ㄨ</div></div>
+        <div class="pair" aria-hidden="true"><div class="han">偶</div><span class="arrow">↓</span><div class="zy">ㄡ</div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="faq-h">
+      <h2 class="sec-h" id="faq-h">郵局小叮嚀</h2>
+      <p class="sec-sub">投遞前可以先看看這些常見問題。</p>
+      <div class="faq">
+        <details><summary>怎麼配對？會抽到自己嗎？</summary><div>抽籤開放時，系統會把所有人排成一個圈：每個人送一份、收一份，絕對不會抽到自己。這個圈的順序就是現場交換的接力順序。結果只產生一次並永久保存，每次打開願望卡看到的都一樣。</div></details>
+        <details><summary>報名後還能修改願望嗎？</summary><div>可以。12/11（五）12:00 開放抽籤以前，用你的願望卡連結隨時修改；開放抽籤後願望就會封存。</div></details>
+        <details><summary>願望卡連結不見了怎麼辦？</summary><div>同一台裝置會自動記住你的願望卡，到「願望卡入口」就能找到。換了裝置的話，在「願望卡入口」輸入報名的 Email，我們會把連結寄給你；如果寄信功能沒有開啟，請聯絡主辦人。</div></details>
+        <details><summary>誰看得到我的資料？</summary><div>抽到你的人只會看到你的注音願望，看不到你的暱稱和 Email。完整名單和配對只有登入後台的主辦人看得到。</div></details>
+        <details><summary>禮物要準備什麼？</summary><div>依照抽到的注音線索猜猜看對方想要什麼，準備 NT$300～500 的禮物，12/23（三）16:00 帶到現場。地點會另行通知。</div></details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>NTUST｜聖誕交換大賞</span>
+    <span><a href="admin.html">主辦人後台</a></span>
+  </div>
+</footer>
+</body>
+</html>

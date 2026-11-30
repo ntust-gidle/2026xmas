@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>主辦人後台 · NTUST｜聖誕交換大賞</title>
+<meta name="theme-color" content="#141F3B">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/admin.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="band">
+  <nav class="topbar" aria-label="主選單">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="#FFFBF2"/><path d="M3 7l9 7 9-7" fill="none" stroke="#C2362C" stroke-width="2"/></svg></span><span class="brand-text">NTUST｜聖誕交換大賞</span></a>
+    <div class="nav"><a href="./">活動首頁</a><button class="btn btn-light btn-sm" type="button" id="logout" hidden>登出</button></div>
+  </nav>
+  <div class="band-in wide">
+    <p class="kicker">ORGANIZER</p>
+    <h1>主辦人後台</h1>
+    <p id="sub">報名名單、拆信進度與接力順序</p>
+  </div>
+  <svg class="band-hills" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C80 10 160 40 240 22 S360 18 400 26 V46 H0Z" fill="#5872A4"/><path d="M0 40 C100 30 200 44 300 34 S380 36 400 38 V46 H0Z" fill="#F6EFE1"/></svg>
+</header>
+
+<main class="page wrap" id="main">
+  <div class="loading" id="loading">載入中…</div>
+
+  <form class="panel narrow" id="login" hidden novalidate>
+    <h2>登入</h2>
+    <p class="muted">名單和完整配對只有主辦人看得到。</p>
+    <div class="alert alert-error" id="login-error" role="alert" hidden></div>
+    <div class="field">
+      <label for="password">主辦人密碼</label>
+      <input class="input" id="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-red btn-block" type="submit" id="login-btn">登入後台</button>
+  </form>
+
+  <div id="dash" hidden>
+    <div class="admin-top">
+      <p class="muted small" id="updated" aria-live="polite"></p>
+      <span class="actions-inline"><a class="btn btn-ghost btn-sm" id="sheet-link" href="#" target="_blank" rel="noopener" hidden>打開試算表</a><button class="btn btn-ghost btn-sm" type="button" id="refresh">重新整理</button></span>
+    </div>
+    <dl class="stats" id="stats">
+      <div class="stat"><dt>報名人數</dt><dd id="s-total">0</dd></div>
+      <div class="stat"><dt>拆信進度</dt><dd><span id="s-revealed">0 / 0</span><div class="bar"><i id="s-bar"></i></div></dd></div>
+      <div class="stat"><dt>抽籤狀態</dt><dd id="s-draw">—</dd></div>
+      <div class="stat"><dt>寄信</dt><dd id="s-mail">—</dd></div>
+    </dl>
+
+    <section class="panel" aria-labelledby="list-h">
+      <div class="card-head"><h2 id="list-h">報名名單</h2><span class="badge" id="phase-badge"></span></div>
+      <div class="toolbar">
+        <label class="sr-only" for="filter">搜尋</label>
+        <input class="input" id="filter" type="search" placeholder="搜尋暱稱、Email 或注音">
+        <button class="btn btn-ghost btn-sm" type="button" id="export">匯出 CSV</button>
+      </div>
+      <p class="muted" id="list-empty" hidden>還沒有人報名。</p>
+      <div class="table-wrap">
+        <table class="list responsive" id="table">
+          <thead><tr><th>No.</th><th>暱稱</th><th>Email</th><th>最新願望</th><th>報名／修改</th><th>拆信</th><th id="mail-th">信件</th><th>願望卡</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="chain-h">
+      <h2 id="chain-h">接力順序（完整配對）</h2>
+      <p class="muted small" id="chain-note"></p>
+      <ol class="chain" id="chain"></ol>
+    </section>
+  </div>
+</main>
+</body>
+</html>
