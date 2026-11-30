@@ -178,11 +178,15 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .pair { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 1 76px; min-width: 0; }
 .han { font-size: clamp(26px, 8.5vw, 40px); width: 100%; aspect-ratio: 1; display: grid; place-items: center; background: var(--card); color: var(--ink); border-radius: 12px; }
 .arrow { color: var(--gold); font-size: 18px; line-height: 1; }
-.zy { font-size: clamp(20px, 6.5vw, 30px); width: 80%; aspect-ratio: 1; display: grid; place-items: center; border: 2px dashed var(--gold); border-radius: 12px; color: var(--gold-soft); animation: pop 4s ease-in-out infinite; }
-.pair:nth-child(2) .zy { animation-delay: .25s; }
-.pair:nth-child(3) .zy { animation-delay: .5s; }
-.pair:nth-child(4) .zy { animation-delay: .75s; }
-@keyframes pop { 0%, 20% { transform: scale(.6); opacity: 0; } 30%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+.zy { font-size: clamp(20px, 6.5vw, 30px); width: 80%; aspect-ratio: 1; display: grid; place-items: center; border: 2px dashed var(--gold); border-radius: 12px; color: var(--gold-soft); }
+/* 滑到這一區時，注音依序浮現一次，之後停在畫面上 */
+.pairs.reveal-ready .zy { opacity: 0; transform: translateY(8px) scale(.6); }
+.pairs.reveal-ready.in .zy { animation: zy-in .55s cubic-bezier(.3, 1.5, .5, 1) forwards; animation-delay: .15s; }
+.pairs.reveal-ready.in .pair:nth-child(2) .zy { animation-delay: .5s; }
+.pairs.reveal-ready.in .pair:nth-child(3) .zy { animation-delay: .85s; }
+.pairs.reveal-ready.in .pair:nth-child(4) .zy { animation-delay: 1.2s; }
+@keyframes zy-in { from { opacity: 0; transform: translateY(8px) scale(.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pairs.reveal-ready .zy { opacity: 1; transform: none; } }
 
 /* ---------- 常見問題 ---------- */
 .faq { display: grid; gap: 10px; margin-bottom: 20px; }

@@ -1,6 +1,19 @@
 import { $, $$, api, countdownParts, fmtShort, h, phaseOf, reducedMotion, ServerClock, snow, testRibbon } from './common.js';
 
 snow($('#flakes'), 70);
+
+// 注音範例：滑到這一區時依序浮現一次，之後就停在畫面上
+const pairs = $('.pairs');
+if (pairs && !reducedMotion() && 'IntersectionObserver' in window) {
+  pairs.classList.add('reveal-ready');
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      pairs.classList.add('in');
+      io.disconnect();
+    }
+  }, { threshold: 0.4 });
+  io.observe(pairs);
+}
 if (reducedMotion()) {
   // 減少動態：首頁完全靜止（SVG 動畫也暫停）
   $$('svg').forEach((s) => s.pauseAnimations?.());
