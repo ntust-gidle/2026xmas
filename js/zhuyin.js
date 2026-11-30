@@ -2,7 +2,8 @@
 import { h } from './common.js';
 
 export const ZHUYIN = [...'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ'];
-export const MAX = 80;
+export const MIN = 2;
+export const MAX = 12;
 const SET = new Set(ZHUYIN);
 
 /** 去掉空白與聲調（ˉˊˇˋ˙） */
@@ -12,9 +13,10 @@ export const invalid = (s) => [...new Set(chars(s).filter((c) => !SET.has(c)))];
 
 export function check(s) {
   const c = chars(s);
-  if (!c.length) return '請輸入至少 1 個注音';
+  if (!c.length) return '請輸入 2～12 個注音';
   const bad = invalid(s);
   if (bad.length) return `只能輸入注音符號（ㄅ～ㄩ），請移除「${bad.slice(0, 3).join('、')}」`;
+  if (c.length < MIN) return `注音至少要 ${MIN} 個（禮物名稱通常有 2 個字以上）`;
   if (c.length > MAX) return `注音最多 ${MAX} 個，目前有 ${c.length} 個`;
   return '';
 }
