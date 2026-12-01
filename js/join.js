@@ -251,7 +251,7 @@ function showClosed() {
   $('#closed').hidden = false;
   if (status) {
     $('#closed-msg').textContent = status.phase === 'closed'
-      ? `報名在 ${fmtShort(status.times.deadline)} 截止。已報名的人在 ${fmtShort(status.times.drawOpen)} 前仍可到願望卡入口修改願望。`
+      ? `報名在 ${fmtShort(status.times.deadline)} 截止，願望已封存。已報名的人在 ${fmtShort(status.times.drawOpen)} 起可以到願望卡入口拆信。`
       : '報名已經截止，已報名的人可以到願望卡入口打開願望卡。';
   }
   $('#band-sub').textContent = '報名已截止';

@@ -76,7 +76,7 @@ function renderMine() {
   const badge = $('#mine-badge');
   if (card.editable) {
     badge.className = 'badge ok';
-    badge.textContent = `${fmtShort(t.drawOpen)} 前可修改`;
+    badge.textContent = `${fmtShort(t.deadline)} 前可修改`;
     $('#edit-actions').hidden = false;
   } else {
     badge.className = 'badge';
@@ -109,7 +109,9 @@ function renderDraw() {
 
   if (d.state === 'locked') {
     badge.className = 'badge warn'; badge.textContent = '尚未開放';
-    intro.textContent = `${fmtShort(t.drawOpen)} 開放拆信。在那之前，你還可以修改自己的願望。`;
+    intro.textContent = card.editable
+      ? `${fmtShort(t.drawOpen)} 開放拆信。報名截止（${fmtShort(t.deadline)}）以前，你還可以修改自己的願望。`
+      : `${fmtShort(t.drawOpen)} 開放拆信。報名已截止，你的願望已經封存。`;
     $('#sub').textContent = `${fmtShort(t.drawOpen)} 起回來這裡拆信`;
     seal.disabled = true;
     $('#seal-label').textContent = '還沒到拆信時間';

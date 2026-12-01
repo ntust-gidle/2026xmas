@@ -6,7 +6,7 @@ const TOKEN_KEY = 'xmas.adminToken';
 const getToken = () => { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
 const setToken = (t) => { try { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); } catch { /* 略過 */ } };
 
-const PHASE = { open: '報名中', closed: '已截止・可修改願望', draw: '拆信中', ended: '活動已結束' };
+const PHASE = { open: '報名中', closed: '已截止・等待抽籤', draw: '拆信中', ended: '活動已結束' };
 const DRAW = { locked: '尚未開放', insufficient: '人數不足 2 人', ready: '已產生配對' };
 const MAIL = { pending: ['待寄', 'warn'], sent: ['已寄出', 'ok'], failed: ['失敗', 'fail'] };
 

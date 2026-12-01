@@ -67,10 +67,10 @@ function render() {
   } else if (phase === 'closed') {
     renderCountdown('距離拆信', t.drawOpen);
     join.hidden = true;
-    card.textContent = '願望卡入口 · 修改願望';
+    card.textContent = '願望卡入口';
     card.className = 'btn btn-red';
     msg.hidden = false;
-    msg.textContent = `報名已在 ${fmtShort(t.deadline)} 截止。已報名的人在 ${fmtShort(t.drawOpen)} 前仍可修改願望。`;
+    msg.textContent = `報名已在 ${fmtShort(t.deadline)} 截止，願望已封存。${fmtShort(t.drawOpen)} 起打開願望卡拆信。`;
   } else if (phase === 'draw') {
     renderCountdown('距離現場交換', t.exchangeStart);
     if (now >= t.exchangeStart) countEl.textContent = '現場交換進行中（18:00 結束）';
