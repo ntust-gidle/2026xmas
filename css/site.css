@@ -531,3 +531,20 @@ table.list td:first-child { white-space: nowrap; }
 .chain.concealed li { pointer-events: none; }
 #chain-spoiler { display: block; margin: 8px 0 12px; }
 table.list td[data-label="暱稱"] { white-space: nowrap; }
+
+/* ---------- Dress code ---------- */
+.dress { display: grid; grid-template-columns: 1.35fr 1fr; gap: 32px; align-items: center; background: var(--card); border: 1px solid rgba(217, 203, 174, .6); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+.dress-img { width: 100%; height: auto; border-radius: 12px; }
+.dress-txt h3 { font-size: 22px; margin-bottom: 10px; color: var(--red-deep); }
+.dress-txt p { margin-bottom: 10px; }
+.dress-txt b { color: var(--red-deep); }
+.dress-colors { list-style: none; padding: 0; margin: 4px 0 14px; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 14px; }
+.dress-colors li { display: inline-flex; align-items: center; gap: 6px; }
+.dress-colors i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
+#dress .dress-img { margin: 12px 0 16px; }
+#dress .dress-txt h3 { font-size: 19px; }
+@media (max-width: 860px) {
+  .dress { grid-template-columns: 1fr; gap: 18px; padding: 14px 14px 18px; }
+}
+.dress-colors .c1 { background: #8E2A2A; } .dress-colors .c2 { background: #2F4A35; } .dress-colors .c3 { background: #5A3B2A; }
+.dress-colors .c4 { background: #B08A5E; } .dress-colors .c5 { background: #EFE6D2; }
