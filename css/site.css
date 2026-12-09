@@ -548,3 +548,4 @@ table.list td[data-label="暱稱"] { white-space: nowrap; }
 }
 .dress-colors .c1 { background: #8E2A2A; } .dress-colors .c2 { background: #2F4A35; } .dress-colors .c3 { background: #5A3B2A; }
 .dress-colors .c4 { background: #B08A5E; } .dress-colors .c5 { background: #EFE6D2; }
+.dress-optional { color: var(--red-deep); margin-bottom: 0; }
