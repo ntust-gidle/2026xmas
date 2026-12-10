@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <!-- Music: "We Wish You a Merry Christmas" by Kevin MacLeod (incompetech.com), CC BY 3.0 — 詳見 audio/CREDITS.txt -->
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>現場投影 · NTUST｜聖誕交換大賞</title>
+<meta name="theme-color" content="#F1E8D8">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/show.css">
+<script src="js/vendor/gsap.min.js"></script>
+<script type="module" src="js/show.js"></script>
+</head>
+<body class="show-body">
+<svg width="0" height="0" class="sr-only" aria-hidden="true"><defs>
+  <symbol id="i-tree" viewBox="0 0 48 48"><path d="M24 5l9 12h-5l8 11h-6l8 11H10l8-11h-6l8-11h-5z"/><path d="M21 39v5h6v-5"/><circle cx="20" cy="25" r="1.2"/><circle cx="28" cy="31" r="1.2"/><circle cx="25" cy="19" r="1.2"/></symbol>
+  <symbol id="i-snowman" viewBox="0 0 48 48"><circle cx="24" cy="14" r="7"/><circle cx="24" cy="33" r="11"/><path d="M17 20c4 3 10 3 14 0"/><path d="M29 21l3 7"/><circle cx="21.5" cy="12.5" r=".6"/><circle cx="26.5" cy="12.5" r=".6"/><path d="M24 15l3 1"/><circle cx="24" cy="29" r=".7"/><circle cx="24" cy="35" r=".7"/><path d="M13 30l-6-5M35 30l6-5"/></symbol>
+  <symbol id="i-stocking" viewBox="0 0 48 48"><path d="M17 6h13v8H17z"/><path d="M18 14v14l-6 6c-3 3-1 9 4 9 2 0 3-1 5-2l9-8c1-1 1-2 1-3V14"/><path d="M14 36c2 0 4 1 5 4"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 48 48"><rect x="9" y="20" width="30" height="21" rx="2"/><rect x="7" y="14" width="34" height="6" rx="1.5"/><path d="M24 14v27"/><path d="M24 14c-3-6-11-7-11-2 0 3 6 2 11 2zM24 14c3-6 11-7 11-2 0 3-6 2-11 2z"/></symbol>
+  <symbol id="i-ornament" viewBox="0 0 48 48"><path d="M24 4v6"/><rect x="20" y="10" width="8" height="5" rx="1"/><circle cx="24" cy="28" r="13"/><path d="M12 26c7 3 17 3 24 0M13 32c7 3 15 3 22 0"/></symbol>
+  <symbol id="i-star" viewBox="0 0 48 48"><path d="M24 8l4.5 10 10.5 1-8 7 2.5 11L24 31.5 14.5 37 17 26l-8-7 10.5-1z"/></symbol>
+  <symbol id="i-flake" viewBox="0 0 48 48"><path d="M24 6v36M8.4 15l31.2 18M8.4 33l31.2-18"/><path d="M20 9l4 4 4-4M20 39l4-4 4 4M9 20l5-1 1-5M39 28l-5 1-1 5M9 28l5 1 1 5M39 20l-5-1-1-5"/></symbol>
+  <symbol id="i-cane" viewBox="0 0 48 48"><path d="M20 43V16a7 7 0 0 1 14 0v3"/><path d="M20 22l5-3M20 30l5-3M20 38l5-3M27 10l3 5"/></symbol>
+</defs></svg>
+
+<div class="show-stage" id="stage">
+  <div class="paper" aria-hidden="true"></div>
+  <div class="flakes" id="flakes" aria-hidden="true"></div>
+  <div class="deco" id="deco" aria-hidden="true">
+    <svg class="d g d1"><use href="#i-tree"/></svg>
+    <svg class="d r d2"><use href="#i-gift"/></svg>
+    <svg class="d c d3"><use href="#i-snowman"/></svg>
+    <svg class="d r d4"><use href="#i-stocking"/></svg>
+    <svg class="d g side d5"><use href="#i-ornament"/></svg>
+    <svg class="d c d6"><use href="#i-star"/></svg>
+    <svg class="d c spin d7"><use href="#i-flake"/></svg>
+    <svg class="d r side d8"><use href="#i-cane"/></svg>
+    <svg class="d c spin d9"><use href="#i-flake"/></svg>
+    <i class="dot p1"></i><i class="dot p2"></i>
+    <i class="dot p3"></i><i class="dot p4"></i>
+    <i class="dot p5"></i><i class="dot p6"></i>
+  </div>
+
+  <header class="show-top">
+    <span class="show-title">聖誕交換大賞</span>
+    <span class="show-no" id="no" aria-live="polite" hidden>No.1</span>
+  </header>
+
+  <main class="show-main" id="main">
+    <div class="show-msg" id="loading">載入中…</div>
+
+    <form class="panel show-login" id="login" hidden novalidate>
+      <h2>現場投影</h2>
+      <p class="muted">這一頁會用到配對資料，只有主辦人能打開。</p>
+      <div class="alert alert-error" id="login-error" role="alert" hidden></div>
+      <div class="field">
+        <label for="password">主辦人密碼</label>
+        <input class="input" id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-red btn-block" type="submit" id="login-btn">登入</button>
+    </form>
+
+    <div class="show-msg" id="not-ready" hidden></div>
+
+    <section class="intro title-page" id="intro-0" hidden>
+      <p class="intro-kicker">NTUST · 12.23</p>
+      <h1 class="sr-only">聖誕交換大賞</h1>
+      <ol class="tiles title-tiles" id="title-tiles" aria-hidden="true"></ol>
+      <p class="intro-sub">你的願望　我幫你實現</p>
+    </section>
+
+    <section class="intro rules-page" id="intro-1" hidden>
+      <h2 class="intro-h">怎麼玩</h2>
+      <ol class="rules">
+        <li class="rule soft"><span class="rule-n">1</span><svg class="rule-i" aria-hidden="true"><use href="#i-flake"/></svg><p class="rule-t">畫面會隨機出現<br>一串注音</p></li>
+        <li class="rule soft"><span class="rule-n">2</span><svg class="rule-i" aria-hidden="true"><use href="#i-gift"/></svg><p class="rule-t">抽到這串注音的人<br>（<b>送禮者</b>）<br>請站起來、拿出禮物</p></li>
+        <li class="rule soft"><span class="rule-n">3</span><svg class="rule-i" aria-hidden="true"><use href="#i-stocking"/></svg><p class="rule-t">寫下這串注音的人<br>（<b>收禮者</b>）<br>說出你真正想要的禮物</p></li>
+        <li class="rule soft"><span class="rule-n">4</span><svg class="rule-i" aria-hidden="true"><use href="#i-star"/></svg><p class="rule-t">當場拆開，<br>看看猜中了沒！</p></li>
+      </ol>
+    </section>
+
+    <section class="intro note-page" id="intro-2" hidden>
+      <h2 class="intro-h">小提醒</h2>
+      <div class="note-card soft">
+        <svg class="note-i" aria-hidden="true"><use href="#i-gift"/></svg>
+        <p class="note-line">今天純屬好玩！注音只是線索，猜歪了才是精華。</p>
+        <p class="note-line">沒換到心中那一份也別難過，每份禮物都是對方用心準備的。</p>
+        <p class="note-line note-end">聖誕快樂，一起玩得開心！</p>
+      </div>
+    </section>
+
+    <section class="board" id="board" hidden aria-live="polite">
+      <p class="q" id="q">這串注音，是誰的願望？</p>
+      <ol class="tiles" id="tiles" aria-label="注音"></ol>
+      <p class="dup" id="dup" hidden></p>
+    </section>
+
+    <section class="done" id="done" hidden>
+      <p class="done-title">所有願望都送達了</p>
+      <p class="done-sub" id="done-sub"></p>
+    </section>
+
+    <section class="intro ending" id="ending" hidden>
+      <p class="intro-kicker">NTUST · 12.23</p>
+      <h1 class="sr-only">感謝大家今天的參與，祝福大家聖誕快樂</h1>
+      <ol class="tiles title-tiles" id="end-tiles" aria-hidden="true"></ol>
+      <p class="intro-sub" id="end-sub" aria-hidden="true">感謝大家今天的參與</p>
+    </section>
+  </main>
+
+  <p class="hint" id="hint" hidden></p>
+
+  <nav class="ctrl" id="ctrl" aria-label="投影控制" hidden>
+    <button class="btn btn-ghost btn-sm" type="button" id="prev">上一步 <kbd>←</kbd></button>
+    <button class="btn btn-red btn-sm" type="button" id="next">抽下一組 <kbd>空白鍵</kbd></button>
+    <button class="btn btn-ghost btn-sm" type="button" id="putback">放回，等等再抽</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="absent">標記缺席</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="absent-list">缺席 <span id="absent-n">0</span></button>
+    <span class="ctrl-sep" aria-hidden="true"></span>
+    <span class="ctrl-tip">按住 <kbd>H</kbd> 看送禮者</span>
+    <button class="btn btn-ghost btn-sm" type="button" id="intro-btn">開場頁</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="mute">靜音 <kbd>M</kbd></button>
+    <button class="btn btn-ghost btn-sm" type="button" id="fullscreen">全螢幕 <kbd>F</kbd></button>
+    <button class="btn btn-ghost btn-sm" type="button" id="reset">重新開始</button>
+  </nav>
+</div>
+
+<dialog class="show-dialog" id="absent-dialog" aria-labelledby="absent-h">
+  <h2 id="absent-h">缺席名單</h2>
+  <p class="muted small">按「放回」會把這組放回抽籤池。</p>
+  <ul class="absent-ul" id="absent-ul"></ul>
+  <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">關閉</button></form>
+</dialog>
+</body>
+</html>

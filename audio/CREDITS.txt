@@ -1,0 +1,11 @@
+投影頁使用的背景音樂（bgm-intro 為 CC BY 3.0，需標註作者，標註寫在本檔與 show.html 原始碼中；bgm-main 為 CC0）
+已轉成 mp3 並統一音量；bgm-intro 另剪掉結尾約 8 秒靜音並加 1 秒淡出。
+
+bgm-intro.mp3  "We Wish You a Merry Christmas" — Kevin MacLeod (incompetech.com)
+               Licensed under Creative Commons: By Attribution 3.0
+               https://creativecommons.org/licenses/by/3.0/
+               https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3
+bgm-main.mp3   Wintery loop — Emma_MA
+               https://opengameart.org/content/wintery-loop
+
+CC0：https://creativecommons.org/publicdomain/zero/1.0/
