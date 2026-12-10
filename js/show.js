@@ -26,9 +26,9 @@ function skip() { tl?.progress(1); }
 const INTRO = ['intro-0', 'intro-1', 'intro-2'];
 const ENDING = ['聖', '誕', '快', '樂'];
 const AWARDS = [
-  { name: '最佳穿搭', desc: '今天最有聖誕氣氛的你', icon: 'i-star' },
+  { name: '最佳穿搭', desc: '今天最有聖誕氣氛的你', icon: 'i-sweater' },
   { name: '最用心包裝', desc: '還沒拆開，就讓人心動', icon: 'i-gift' },
-  { name: '最懂你的聖誕老人', desc: '注音再難，也猜進你心裡', icon: 'i-ornament' },
+  { name: '最懂你的聖誕老人', desc: '注音再難，也猜進你心裡', icon: 'i-santa-hat' },
 ];
 const TITLE = [['ㄕ', '聖'], ['ㄉ', '誕'], ['ㄐ', '交'], ['ㄏ', '換'], ['ㄉ', '大'], ['ㄕ', '賞']];
 
