@@ -107,6 +107,15 @@
       <p class="done-sub" id="done-sub"></p>
     </section>
 
+    <section class="award" id="award" hidden aria-live="polite">
+      <p class="intro-kicker" id="award-kicker">AWARDS</p>
+      <div class="award-head">
+        <h2 class="award-name" id="award-name"></h2>
+        <p class="award-desc" id="award-desc"></p>
+      </div>
+      <div class="award-card" id="award-card"></div>
+    </section>
+
     <section class="intro ending" id="ending" hidden>
       <p class="intro-kicker">NTUST · 12.23</p>
       <h1 class="sr-only">感謝大家今天的參與，祝福大家聖誕快樂</h1>
@@ -123,6 +132,7 @@
     <button class="btn btn-ghost btn-sm" type="button" id="putback">放回，等等再抽</button>
     <button class="btn btn-ghost btn-sm" type="button" id="absent">標記缺席</button>
     <button class="btn btn-ghost btn-sm" type="button" id="absent-list">缺席 <span id="absent-n">0</span></button>
+    <button class="btn btn-ghost btn-sm" type="button" id="award-pick" hidden>手動選擇得獎者</button>
     <span class="ctrl-sep" aria-hidden="true"></span>
     <span class="ctrl-tip">按住 <kbd>H</kbd> 看送禮者</span>
     <button class="btn btn-ghost btn-sm" type="button" id="intro-btn">開場頁</button>
@@ -137,6 +147,14 @@
   <p class="muted small">按「放回」會把這組放回抽籤池。</p>
   <ul class="absent-ul" id="absent-ul"></ul>
   <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">關閉</button></form>
+</dialog>
+
+<dialog class="show-dialog award-dialog" id="award-dialog" aria-labelledby="award-dialog-h">
+  <h2 id="award-dialog-h">選擇得獎者</h2>
+  <p class="muted small">備用：試算表讀不到時才用。注意這個名單會投影出去。No. 是這個人當送禮者時的組別編號。</p>
+  <input class="input" id="award-filter" type="search" placeholder="輸入暱稱篩選" autocomplete="off">
+  <ul class="award-ul" id="award-ul"></ul>
+  <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">取消</button></form>
 </dialog>
 </body>
 </html>
