@@ -1,5 +1,6 @@
 // 現場投影頁：每按一次隨機抽出一串注音，畫面只顯示注音，不顯示人名。
 // 主持人按住 H 才會在角落看到送禮者。進度存在這台電腦的瀏覽器，重新整理後可以接著進行。
+// show.html?demo 是示範版：用假的注音和得獎者，不登入、不連後端、沒有「按住 H 看送禮者」，給別人試玩用。
 import { $, api, h, reducedMotion, setBusy, store, toast } from './common.js';
 import * as audio from './show-audio.js';
 
@@ -30,6 +31,9 @@ const AWARDS = [
   { name: '最用心包裝', desc: '還沒拆開，就讓人心動', icon: 'i-gift' },
   { name: '最懂你的聖誕老人', desc: '注音再難，也猜進你心裡', icon: 'i-santa-hat' },
 ];
+const DEMO = new URLSearchParams(location.search).has('demo');
+const DEMO_WISHES = ['ㄇㄚㄎㄜㄅㄟ', 'ㄕㄡㄊㄠ', 'ㄨㄟㄐㄧㄣ', 'ㄒㄧㄤㄒㄩㄣㄌㄚㄓㄨ', 'ㄑㄧㄠㄎㄜㄌㄧ', 'ㄌㄜㄍㄠ', 'ㄕㄨ', 'ㄨㄟㄐㄧㄣ'];
+const DEMO_WINNERS = ['小麋鹿', '薑餅人', '胡桃鉗'];
 const TITLE = [['ㄕ', '聖'], ['ㄉ', '誕'], ['ㄐ', '交'], ['ㄏ', '換'], ['ㄉ', '大'], ['ㄕ', '賞']];
 
 const still = () => !gsap || reducedMotion();
@@ -69,11 +73,11 @@ function updateUi() {
   const onDone = !$('#done').hidden;
   const onEnd = !$('#ending').hidden;
   const onAward = award !== null;
-  $('#award-pick').hidden = !onAward;
+  $('#award-pick').hidden = !onAward || DEMO;
   let label;
   if (inIntro) label = intro < 2 ? '下一頁' : '開始抽籤';
   else if (onEnd) label = '活動結束';
-  else if (onAward) label = !award.shown ? (revealing ? '讀取試算表…' : '揭曉得獎者') : (award.i < AWARDS.length - 1 ? '下一個獎項' : '結尾頁');
+  else if (onAward) label = !award.shown ? (revealing ? (DEMO ? '揭曉中…' : '讀取試算表…') : '揭曉得獎者') : (award.i < AWARDS.length - 1 ? '下一個獎項' : '結尾頁');
   else if (onDone) label = '頒獎';
   else label = st.cur ? (upcoming() ? '下一組' : '完成最後一組') : (upcoming() ? '抽出注音' : '已全部抽完');
   $('#next').firstChild.textContent = `${label} `;
@@ -345,12 +349,14 @@ async function revealAward() {
   let name = '';
   let failed = null;
   try {
+    if (DEMO) throw Object.assign(new Error('demo'), { demo: true });
     const d = await api('adminAwards', { adminToken: getToken() });
     const row = d.awards.find((x) => x.award === AWARDS[i].name) || d.awards[i];
     name = row?.winner || '';
   } catch (err) {
-    if (err.status === 401) { shake?.kill(); revealing = false; showLogin(); return; }
-    failed = err;
+    if (err.demo) name = DEMO_WINNERS[i];
+    else if (err.status === 401) { shake?.kill(); revealing = false; showLogin(); return; }
+    else failed = err;
   }
   await minShake;
   shake?.kill();
@@ -609,9 +615,11 @@ function showLogin() {
 }
 
 async function load() {
-  if (!getToken()) return showLogin();
+  if (!DEMO && !getToken()) return showLogin();
   try {
-    const d = await api('adminOverview', { adminToken: getToken() });
+    const d = DEMO
+      ? { draw: { state: 'ready', createdAt: 'demo' }, chain: DEMO_WISHES.map((wish, i) => ({ position: i + 1, giver: { nickname: '' }, receiver: { wish } })) }
+      : await api('adminOverview', { adminToken: getToken() });
     if (d.draw.state !== 'ready') {
       only('not-ready');
       $('#not-ready').textContent = d.draw.state === 'insufficient'
@@ -630,7 +638,7 @@ async function load() {
       fwd: (saved?.fwd || []).filter(valid),
     };
     winners = store.get(`${saveKey}.awards`, []) || [];
-    api('adminAwards', { adminToken: getToken() }).catch(() => {}); // 先讓試算表建立「頒獎」工作表，工作人員才有地方填
+    if (!DEMO) api('adminAwards', { adminToken: getToken() }).catch(() => {}); // 先讓試算表建立「頒獎」工作表，工作人員才有地方填
     award = null;
     ready = true;
     $('#ctrl').hidden = false;
@@ -707,7 +715,7 @@ document.addEventListener('keydown', (e) => {
   if (!ready || $('#absent-dialog').open || $('#award-dialog').open || e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-  if (e.key === 'h' || e.key === 'H') { showHint(true); return; }
+  if (!DEMO && (e.key === 'h' || e.key === 'H')) { showHint(true); return; }
   if (e.repeat) return;
   if ((tag === 'BUTTON' || tag === 'A') && (e.key === ' ' || e.key === 'Enter')) return;
   if ([' ', 'ArrowRight', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
@@ -730,6 +738,11 @@ const wake = () => { $('#ctrl').classList.remove('dim'); clearTimeout(idleTimer)
 document.addEventListener('mousemove', wake);
 wake();
 
+if (DEMO) {
+  document.querySelector('.ctrl-tip').hidden = true;
+  $('.show-title').textContent = '聖誕交換大賞 · 示範';
+  document.title = '示範 · NTUST｜聖誕交換大賞';
+}
 snow();
 floatDeco();
 load();
