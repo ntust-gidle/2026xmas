@@ -104,7 +104,10 @@
 .note-card { width: min(76vw, 1300px); display: grid; justify-items: center; gap: 2.8vh; padding: 6vh 4vw 5.5vh; border-radius: 2.4vw; }
 .note-i { stroke: var(--s-red); width: 5.5vw; height: 5.5vw; }
 .note-line { text-wrap: balance; font-size: clamp(17px, 2vw, 36px); line-height: 1.6; letter-spacing: .08em; color: var(--s-brown); }
-.note-end { font-size: clamp(20px, 2.5vw, 44px); color: var(--s-green); margin-top: 1vh; }
+.note-end { font-size: clamp(20px, 2.5vw, 44px); color: #A0651A; margin-top: 1vh; }
+.note-line b { font-weight: normal; }
+.note-line .c-red { color: var(--s-red); }
+.note-line .c-green { color: var(--s-green); }
 
 /* ---------- 深色底：結尾頁酒紅、開場墨綠 ---------- */
 .show-body { transition: background-color .8s ease; }
