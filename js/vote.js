@@ -1,16 +1,16 @@
-// 現場投票：用願望卡的權杖投票（vote.html#權杖；沒帶權杖就用這台裝置保存的願望卡）
-import { $, $$, api, h, savedCards, setBusy, snow, testRibbon, toast } from './common.js';
+// 現場匿名投票：不用登入。這台裝置的隨機選票代碼只用來避免重複計票，和報名資料沒有關聯
+import { $, $$, api, h, setBusy, snow, store, testRibbon, toast, uuid } from './common.js';
 
 snow($('#flakes'), 30);
 
 const DESC = { 最佳穿搭: '今天最有聖誕氣氛的人', 最用心包裝: '還沒拆開，就讓人心動', 最懂你的聖誕老人: '注音再難也猜得到' };
-let token = decodeURIComponent(location.hash.replace(/^#/, ''));
+const ballot = store.get('xmas.ballot') || uuid();
+store.set('xmas.ballot', ballot);
 let info = null;
 let editing = false;
-window.addEventListener('hashchange', () => location.reload());
 
 function show(id) {
-  for (const s of ['loading', 'message', 'choose', 'no-card', 'done', 'ballot']) $(`#${s}`).hidden = s !== id;
+  for (const s of ['loading', 'message', 'done', 'ballot']) $(`#${s}`).hidden = s !== id;
 }
 function message(title, text) {
   $('#msg-title').textContent = title;
@@ -29,24 +29,12 @@ async function request(action, payload) {
 }
 
 async function load() {
-  if (!token) {
-    const cards = savedCards.list();
-    if (!cards.length) { show('no-card'); return; }
-    if (cards.length > 1) {
-      $('#choose-list').replaceChildren(...cards.map((c) => h('button', { type: 'button', class: 'btn btn-ghost', text: c.nickname || '我的願望卡', onclick: () => { token = c.token; show('loading'); load(); } })));
-      show('choose');
-      return;
-    }
-    token = cards[0].token;
-  }
   try {
-    info = await request('voteInfo', { token });
+    info = await request('voteInfo', { ballot });
   } catch (err) {
-    if (err.status === 404 && err.code === 'NOT_FOUND') { savedCards.remove(token); token = ''; show('no-card'); return; }
     message('暫時打不開選票', `${err.message}，請重新整理再試一次。`);
     return;
   }
-  savedCards.add({ token, nickname: info.nickname });
   testRibbon(info);
   render();
 }
@@ -66,7 +54,7 @@ function renderDone() {
 }
 
 function renderBallot() {
-  $('#ballot-h').textContent = `${info.nickname}，你想投給誰？`;
+  $('#ballot-h').textContent = '你想投給誰？';
   $('#ballot-error').hidden = true;
   const people = info.candidates.slice().sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
   $('#fields').replaceChildren(...info.awards.map((a, i) => {
@@ -109,7 +97,7 @@ $('#ballot').addEventListener('submit', async (e) => {
   sels.forEach((s) => { s.disabled = true; });
   setBusy($('#send'), true, '送出中…');
   try {
-    info.mine = (await request('castVote', { token, picks })).mine;
+    info.mine = (await request('castVote', { ballot, picks })).mine;
     editing = false;
     renderDone();
     $('#done').focus();
@@ -126,25 +114,9 @@ $('#ballot').addEventListener('submit', async (e) => {
 $('#change').addEventListener('click', () => { editing = true; renderBallot(); });
 $('#reload').addEventListener('click', () => location.reload());
 
-$('#recover-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  $('#recover-ok').hidden = true;
-  $('#recover-error').hidden = true;
-  setBusy($('#recover-btn'), true, '寄送中…');
-  try {
-    $('#recover-ok').textContent = `${(await api('recover', { email: $('#r-email').value.trim() })).message}。打開信裡的願望卡，就會看到「去投票」。`;
-    $('#recover-ok').hidden = false;
-  } catch (err) {
-    $('#recover-error').textContent = err.message;
-    $('#recover-error').hidden = false;
-  } finally {
-    setBusy($('#recover-btn'), false);
-  }
-});
-
 load();
 // 還沒開放時每 15 秒看一次，開放後自動出現選票
 setInterval(async () => {
   if (info?.state !== 'idle' || document.hidden) return;
-  try { info = await api('voteInfo', { token }); if (info.state !== 'idle') { render(); toast(info.state === 'open' ? '投票開始了！' : '投票已經截止'); } } catch { /* 下次再試 */ }
+  try { info = await api('voteInfo', { ballot }); if (info.state !== 'idle') { render(); toast(info.state === 'open' ? '投票開始了！' : '投票已經截止'); } } catch { /* 下次再試 */ }
 }, 15000);

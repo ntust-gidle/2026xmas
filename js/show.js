@@ -19,7 +19,7 @@ let intro = null; // 開場頁 0～2；null 表示在抽籤畫面
 let titleLoop = null; // 主題頁注音／國字輪播
 let award = null; // 頒獎頁：{ i: 第幾個獎, shown: 是否已揭曉 }；null 表示不在頒獎頁
 let winners = []; // 每個獎的得獎者 { name }：揭曉時從試算表「頒獎」工作表讀取，手動選擇是備用
-let vote = null; // 投票頁：{ state, count, total, busy, error }；null 表示不在投票頁
+let vote = null; // 投票頁：{ state, count, busy, error }；null 表示不在投票頁
 let voteArmed = 0; // 截止投票要按兩次，避免誤觸
 let revealing = false; // 正在向試算表讀得獎者
 
@@ -82,7 +82,7 @@ function updateUi() {
   let label;
   if (inIntro) label = intro < 2 ? '下一頁' : '開始抽籤';
   else if (onEnd) label = '活動結束';
-  else if (onVote) label = vote.busy ? '處理中…' : vote.state === 'open' ? '截止投票' : vote.state === 'closed' ? '頒獎' : '開放投票';
+  else if (onVote) label = vote.busy ? '處理中…' : vote.state === 'open' ? '截止並結算' : vote.state === 'closed' ? '頒獎' : '開放投票';
   else if (onAward) label = !award.shown ? (revealing ? (DEMO ? '揭曉中…' : '讀取試算表…') : '揭曉得獎者') : (award.i < AWARDS.length - 1 ? '下一個獎項' : '結尾頁');
   else if (onDone) label = '投票';
   else label = st.cur ? (upcoming() ? '下一組' : '完成最後一組') : (upcoming() ? '抽出注音' : '已全部抽完');
@@ -316,7 +316,7 @@ function buildVote() {
   $('#vote-body').hidden = vote.state === 'closed';
   $('#vote-qr').hidden = DEMO;
   $('#vote-count').textContent = vote.error || (vote.state === 'closed' ? `共 ${vote.count} 人投票，準備揭曉！`
-    : open ? `已投票 ${vote.count} / ${vote.total} 人` : '正在開放投票…');
+    : open ? `已投票 ${vote.count} 人` : '正在開放投票…');
 }
 
 /** 開放（open）、截止（close）投票，或只更新人數（status） */
@@ -327,10 +327,10 @@ async function syncVote(op) {
   updateUi();
   try {
     const d = DEMO
-      ? { state: op === 'close' ? 'closed' : 'open', count: Math.min(8, v.count + (op === 'status' ? 1 : 0)), total: 8 }
+      ? { state: op === 'close' ? 'closed' : 'open', count: Math.min(8, v.count + (op === 'status' ? 1 : 0)) }
       : await api('adminVote', { adminToken: getToken(), op });
     // 查人數的回應可能比「截止」晚到，不要讓舊狀態蓋掉新的
-    if (op !== 'status' || !v.busy) Object.assign(v, { state: d.state, count: d.count, total: d.total, error: '' });
+    if (op !== 'status' || !v.busy) Object.assign(v, { state: d.state, count: d.count, error: '' });
   } catch (err) {
     if (err.status === 401 && vote === v) { vote = null; showLogin(); return; }
     if (op !== 'status') v.error = `連不上投票系統（${err.message}），可以再按一次，或按「跳過投票」`;
@@ -345,7 +345,7 @@ function goVote() {
   skip();
   award = null;
   voteArmed = 0;
-  const v = { state: '', count: 0, total: 0, busy: false, error: '' };
+  const v = { state: '', count: 0, busy: false, error: '' };
   vote = v;
   leaveThen(() => {
     only('vote');
@@ -361,7 +361,7 @@ function nextVote() {
   if (vote.busy) return;
   if (vote.state === 'closed') { goAward(0); return; }
   if (vote.state !== 'open') { syncVote('open'); return; }
-  if (Date.now() - voteArmed > 4000) { voteArmed = Date.now(); toast('再按一次就截止投票'); return; }
+  if (Date.now() - voteArmed > 4000) { voteArmed = Date.now(); toast('再按一次就截止並結算'); return; }
   voteArmed = 0;
   syncVote('close');
 }

@@ -65,7 +65,6 @@ function render() {
   });
 
   $('#vote').hidden = card.vote !== 'open';
-  $('#vote-link').href = `vote.html#${token}`;
 
   renderMine();
   renderDraw();
