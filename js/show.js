@@ -12,7 +12,7 @@ const setToken = (t) => { try { if (t) sessionStorage.setItem(TOKEN_KEY, t); els
 
 let chain = [];
 let saveKey = '';
-let st = { done: [], absent: [], cur: null, fwd: [] };
+let st = { done: [], absent: [], cur: null, fwd: [], first: [] }; // first：要提早離開的人（報名編號），他送禮的那組會先抽
 let tl = null;
 let ready = false;
 let intro = null; // 開場頁 0～2；null 表示在抽籤畫面
@@ -44,6 +44,7 @@ const save = () => store.set(saveKey, st);
 // 只保存手動選的得獎者；試算表讀到的每次揭曉都重新讀，預演後清空試算表就不會留下舊名字
 const saveWinners = () => store.set(`${saveKey}.awards`, winners.map((w) => (w?.manual ? w : null)));
 const pool = () => chain.filter((c) => !st.done.includes(c.position) && !st.absent.includes(c.position) && !st.fwd.includes(c.position) && c.position !== st.cur);
+const isFirst = (c) => st.first.includes(c.giver.id); // 只看送禮者，收禮的那組照樣隨機
 const upcoming = () => st.fwd.length + pool().length;
 const current = () => (st.cur ? byPos(st.cur) : null);
 
@@ -72,6 +73,8 @@ function updateUi() {
   $('#putback').disabled = !st.cur || inIntro;
   $('#absent').disabled = !st.cur || inIntro;
   $('#absent-n').textContent = st.absent.length;
+  $('#first-n').textContent = st.first.length;
+  $('#first-list').hidden = DEMO || finished;
   const onDone = !$('#done').hidden;
   const onEnd = !$('#ending').hidden;
   const onAward = award !== null;
@@ -170,6 +173,7 @@ function showDone() {
 
 function showStatic() {
   tl?.kill();
+  tl = null; // 不留著，否則下一步的 skip() 會把已中止的轉場補播完，跳到錯的頁面
   stopTitleLoop();
   if (intro !== null) {
     only(INTRO[intro]);
@@ -614,7 +618,9 @@ function next() {
   if (st.fwd.length) {
     st.cur = st.fwd.pop(); // 回上一組之後再往前：回到原本那一組，不重新抽
   } else {
-    const list = pool();
+    const all = pool();
+    const early = all.filter(isFirst);
+    const list = early.length ? early : all; // 優先名單的組別先抽完，才輪到其他人
     if (list.length) st.cur = list[Math.floor(Math.random() * list.length)].position;
   }
   save();
@@ -670,6 +676,23 @@ function renderAbsent() {
   }
 }
 
+/** 優先名單：勾選要提早離開的人 */
+function renderFirst() {
+  const q = $('#first-filter').value.trim().toLowerCase();
+  const people = chain.map((c) => c.giver).filter((g) => !q || g.nickname.toLowerCase().includes(q))
+    .sort((a, b) => a.nickname.localeCompare(b.nickname, 'zh-Hant') || a.id - b.id);
+  const same = (g) => chain.filter((c) => c.giver.nickname === g.nickname).length > 1;
+  $('#first-ul').replaceChildren(...people.map((g) => h('li', {}, h('button', {
+    type: 'button', 'aria-pressed': st.first.includes(g.id) ? 'true' : 'false',
+    onclick: (e) => {
+      st.first = st.first.includes(g.id) ? st.first.filter((x) => x !== g.id) : [...st.first, g.id];
+      save();
+      updateUi();
+      e.currentTarget.setAttribute('aria-pressed', String(st.first.includes(g.id)));
+    },
+  }, h('span', { text: g.nickname }), same(g) ? h('span', { class: 'no', text: `編號 ${g.id}` }) : null))));
+}
+
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen?.();
   else document.documentElement.requestFullscreen?.().catch(() => {});
@@ -715,6 +738,7 @@ async function load() {
       absent: (saved?.absent || []).filter(valid),
       cur: saved?.cur && valid(saved.cur) ? saved.cur : null,
       fwd: (saved?.fwd || []).filter(valid),
+      first: (saved?.first || []).filter((id) => chain.some((c) => c.giver.id === id)),
     };
     winners = store.get(`${saveKey}.awards`, []) || [];
     if (!DEMO) api('adminAwards', { adminToken: getToken() }).catch(() => {}); // 先讓試算表建立「頒獎」工作表，工作人員才有地方填
@@ -765,6 +789,10 @@ $('#prev').addEventListener('click', prev);
 $('#putback').addEventListener('click', () => dropCurrent(false));
 $('#absent').addEventListener('click', () => dropCurrent(true));
 $('#absent-list').addEventListener('click', () => { renderAbsent(); $('#absent-dialog').showModal(); });
+$('#first-list').addEventListener('click', () => { $('#first-filter').value = ''; renderFirst(); $('#first-dialog').showModal(); });
+$('#first-filter').addEventListener('input', renderFirst);
+// 關閉後不要停在按鈕上，否則按空白鍵會再打開名單，而不是下一步
+for (const id of ['first-dialog', 'absent-dialog', 'award-dialog']) $(`#${id}`).addEventListener('close', () => document.activeElement?.blur());
 $('#fullscreen').addEventListener('click', toggleFullscreen);
 $('#intro-btn').addEventListener('click', () => goIntro(0));
 $('#mute').addEventListener('click', toggleMute);
@@ -784,7 +812,7 @@ function muteLabel() { $('#mute').firstChild.textContent = audio.isMuted() ? '�
 muteLabel();
 $('#reset').addEventListener('click', () => {
   if (!confirm('確定要重新開始嗎？已抽過、缺席和得獎者的紀錄都會清除，編號從 No.1 重新開始。')) return;
-  st = { done: [], absent: [], cur: null, fwd: [] };
+  st = { done: [], absent: [], cur: null, fwd: [], first: st.first }; // 優先名單保留，開場前設好後再按重新開始也不會不見
   intro = null;
   award = null;
   vote = null;
@@ -797,7 +825,7 @@ $('#reset').addEventListener('click', () => {
 document.addEventListener('pointerdown', () => audio.unlock());
 document.addEventListener('keydown', (e) => {
   audio.unlock();
-  if (!ready || $('#absent-dialog').open || $('#award-dialog').open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!ready || $('#absent-dialog').open || $('#award-dialog').open || $('#first-dialog').open || e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   if (!DEMO && (e.key === 'h' || e.key === 'H')) { showHint(true); return; }

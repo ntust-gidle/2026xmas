@@ -149,6 +149,7 @@
     <button class="btn btn-ghost btn-sm" type="button" id="putback">放回，等等再抽</button>
     <button class="btn btn-ghost btn-sm" type="button" id="absent">標記缺席</button>
     <button class="btn btn-ghost btn-sm" type="button" id="absent-list">缺席 <span id="absent-n">0</span></button>
+    <button class="btn btn-ghost btn-sm" type="button" id="first-list">優先 <span id="first-n">0</span></button>
     <button class="btn btn-ghost btn-sm" type="button" id="vote-reopen" hidden>重新開放投票</button>
     <button class="btn btn-ghost btn-sm" type="button" id="vote-skip" hidden>跳過投票</button>
     <button class="btn btn-ghost btn-sm" type="button" id="award-pick" hidden>手動選擇得獎者</button>
@@ -166,6 +167,14 @@
   <p class="muted small">按「放回」會把這組放回抽籤池。</p>
   <ul class="absent-ul" id="absent-ul"></ul>
   <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">關閉</button></form>
+</dialog>
+
+<dialog class="show-dialog award-dialog" id="first-dialog" aria-labelledby="first-h">
+  <h2 id="first-h">優先名單</h2>
+  <p class="muted small">點選要提早離開的人，他送禮的那組會先抽。這個名單會投影出去，建議開場前設定。</p>
+  <input class="input" id="first-filter" type="search" placeholder="輸入暱稱篩選" autocomplete="off">
+  <ul class="award-ul" id="first-ul"></ul>
+  <form method="dialog"><button class="btn btn-red btn-sm" type="submit">完成</button></form>
 </dialog>
 
 <dialog class="show-dialog award-dialog" id="award-dialog" aria-labelledby="award-dialog-h">
