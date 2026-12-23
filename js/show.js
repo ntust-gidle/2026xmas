@@ -319,18 +319,22 @@ function buildVote() {
     : open ? `已投票 ${vote.count} 人` : '正在開放投票…');
 }
 
-/** 開放（open）、截止（close）投票，或只更新人數（status） */
+/** start：還沒開放才開放（已截止就維持截止）；open：重新開放；close：截止；status：只更新人數 */
 async function syncVote(op) {
   const v = vote;
   if (!v || v.busy) return;
   v.busy = op !== 'status';
+  if (v.busy) v.seq += 1;
+  const { seq } = v;
   updateUi();
   try {
-    const d = DEMO
-      ? { state: op === 'close' ? 'closed' : 'open', count: Math.min(8, v.count + (op === 'status' ? 1 : 0)) }
-      : await api('adminVote', { adminToken: getToken(), op });
+    const call = (o) => (DEMO
+      ? { state: o === 'close' ? 'closed' : 'open', count: Math.min(8, v.count + (o === 'status' ? 1 : 0)) }
+      : api('adminVote', { adminToken: getToken(), op: o }));
+    let d = await call(op === 'start' ? 'status' : op);
+    if (op === 'start' && d.state === 'idle') d = await call('open');
     // 查人數的回應可能比「截止」晚到，不要讓舊狀態蓋掉新的
-    if (op !== 'status' || !v.busy) Object.assign(v, { state: d.state, count: d.count, error: '' });
+    if (seq === v.seq) Object.assign(v, { state: d.state, count: d.count, error: '' });
   } catch (err) {
     if (err.status === 401 && vote === v) { vote = null; showLogin(); return; }
     if (op !== 'status') v.error = `連不上投票系統（${err.message}），可以再按一次，或按「跳過投票」`;
@@ -345,22 +349,21 @@ function goVote() {
   skip();
   award = null;
   voteArmed = 0;
-  const v = { state: '', count: 0, busy: false, error: '' };
+  const v = { state: '', count: 0, busy: false, error: '', seq: 0 };
   vote = v;
   leaveThen(() => {
     only('vote');
     buildVote();
     updateUi();
     if (!still()) tl = gsap.timeline().fromTo('#vote > *', { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.12, duration: 0.5, ease: 'power2.out' });
-    // 第一次進來就開放投票；已經截止過就維持截止
-    syncVote('status').then(() => { if (vote === v && v.state !== 'open' && v.state !== 'closed') syncVote('open'); });
+    syncVote('start'); // 第一次進來就開放投票；已經截止過就維持截止
   });
 }
 
 function nextVote() {
   if (vote.busy) return;
   if (vote.state === 'closed') { goAward(0); return; }
-  if (vote.state !== 'open') { syncVote('open'); return; }
+  if (vote.state !== 'open') { syncVote('start'); return; }
   if (Date.now() - voteArmed > 4000) { voteArmed = Date.now(); toast('再按一次就截止並結算'); return; }
   voteArmed = 0;
   syncVote('close');
@@ -767,7 +770,9 @@ $('#intro-btn').addEventListener('click', () => goIntro(0));
 $('#mute').addEventListener('click', toggleMute);
 $('#award-pick').addEventListener('click', openPicker);
 $('#vote-skip').addEventListener('click', () => { if (vote && !vote.busy) goAward(0); });
-$('#vote-reopen').addEventListener('click', () => syncVote('open'));
+$('#vote-reopen').addEventListener('click', () => {
+  if (confirm('確定要重新開放投票？下次截止會重新計票並覆蓋「頒獎」工作表，同票時得獎者可能會改變。')) syncVote('open');
+});
 $('#award-filter').addEventListener('input', renderPicker);
 
 
