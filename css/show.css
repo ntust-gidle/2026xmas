@@ -123,6 +123,18 @@
 :is(.theme-red, .theme-green) .ctrl-tip { color: #E9D9BC; }
 :is(.theme-red, .theme-green) .ctrl-sep { background: rgba(241, 232, 216, .3); }
 
+/* ---------- 投票頁（酒紅底） ---------- */
+.vote { display: grid; justify-items: center; text-align: center; gap: 3vh; }
+.vote-body { display: flex; align-items: center; justify-content: center; gap: 4vw; }
+.vote-qr { padding: 1.4vw 1.4vw 1vw; border-radius: 2vw; color: var(--s-brown); font-size: clamp(12px, 1.05vw, 20px); }
+.vote-qr img { width: min(25vw, 42vh); height: min(25vw, 42vh); margin: 0 auto .8vh; border-radius: 1vw; image-rendering: pixelated; }
+.vote-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2vh; }
+.vote-list .soft { display: flex; align-items: center; gap: 1.4vw; padding: 1.8vh 2.4vw; border-radius: 1.4vw; font-size: clamp(18px, 2.1vw, 40px); letter-spacing: .08em; color: var(--s-red); }
+.vote-list .soft:nth-child(even) { color: var(--s-green); }
+.vote-list svg { width: 3.4vw; height: 3.4vw; fill: none; stroke: #B08D60; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vote-rule { font-size: clamp(15px, 1.6vw, 30px); color: #F1E8D8; letter-spacing: .08em; }
+.vote-count { font-size: clamp(18px, 2.1vw, 38px); color: #E9C46A; letter-spacing: .12em; }
+
 /* ---------- 頒獎頁（酒紅底） ---------- */
 .award { display: grid; justify-items: center; text-align: center; gap: 3.2vh; }
 .award-head { display: grid; justify-items: center; gap: 1.2vh; }
@@ -146,6 +158,7 @@
 .award-dialog .input { margin-top: 10px; }
 .award-ul { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 52vh; overflow: auto; }
 .award-ul button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid rgba(61, 42, 32, .2); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.award-ul button:disabled { opacity: .45; cursor: not-allowed; }
 .award-ul button:hover, .award-ul button:focus-visible { border-color: var(--s-red); }
 .award-ul button[aria-pressed="true"] { background: var(--s-red); color: #FFF9F0; border-color: var(--s-red); }
 .award-ul .no { font-size: 12px; opacity: .7; white-space: nowrap; }

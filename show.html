@@ -109,6 +109,21 @@
       <p class="done-sub" id="done-sub"></p>
     </section>
 
+    <section class="vote" id="vote" hidden>
+      <p class="intro-kicker">VOTE</p>
+      <h2 class="intro-h" id="vote-title">選出今天的三位得獎者</h2>
+      <div class="vote-body" id="vote-body">
+        <div class="vote-qr soft" id="vote-qr"><img src="img/vote-qr.png" alt="投票頁 QR Code"><p>ntust-gidle.github.io/2026xmas/vote.html</p></div>
+        <ul class="vote-list">
+          <li class="soft"><svg aria-hidden="true"><use href="#i-sweater"/></svg>最佳穿搭</li>
+          <li class="soft"><svg aria-hidden="true"><use href="#i-gift"/></svg>最用心包裝</li>
+          <li class="soft"><svg aria-hidden="true"><use href="#i-santa-hat"/></svg>最懂你的聖誕老人</li>
+          <li class="vote-rule">三個獎項要選三個不同的人</li>
+        </ul>
+      </div>
+      <p class="vote-count" id="vote-count" aria-live="polite"></p>
+    </section>
+
     <section class="award" id="award" hidden aria-live="polite">
       <p class="intro-kicker" id="award-kicker">AWARDS</p>
       <div class="award-head">
@@ -134,6 +149,8 @@
     <button class="btn btn-ghost btn-sm" type="button" id="putback">放回，等等再抽</button>
     <button class="btn btn-ghost btn-sm" type="button" id="absent">標記缺席</button>
     <button class="btn btn-ghost btn-sm" type="button" id="absent-list">缺席 <span id="absent-n">0</span></button>
+    <button class="btn btn-ghost btn-sm" type="button" id="vote-reopen" hidden>重新開放投票</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="vote-skip" hidden>跳過投票</button>
     <button class="btn btn-ghost btn-sm" type="button" id="award-pick" hidden>手動選擇得獎者</button>
     <span class="ctrl-sep" aria-hidden="true"></span>
     <span class="ctrl-tip">按住 <kbd>H</kbd> 看送禮者</span>

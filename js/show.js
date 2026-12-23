@@ -19,6 +19,8 @@ let intro = null; // 開場頁 0～2；null 表示在抽籤畫面
 let titleLoop = null; // 主題頁注音／國字輪播
 let award = null; // 頒獎頁：{ i: 第幾個獎, shown: 是否已揭曉 }；null 表示不在頒獎頁
 let winners = []; // 每個獎的得獎者 { name }：揭曉時從試算表「頒獎」工作表讀取，手動選擇是備用
+let vote = null; // 投票頁：{ state, count, total, busy, error }；null 表示不在投票頁
+let voteArmed = 0; // 截止投票要按兩次，避免誤觸
 let revealing = false; // 正在向試算表讀得獎者
 
 /** 跳過目前的動畫，直接到最後畫面 */
@@ -47,19 +49,19 @@ const current = () => (st.cur ? byPos(st.cur) : null);
 
 // ---------- 畫面 ----------
 function only(id) {
-  for (const s of ['loading', 'login', 'not-ready', ...INTRO, 'board', 'done', 'award', 'ending']) $(`#${s}`).hidden = s !== id;
-  document.body.classList.toggle('theme-red', id === 'ending' || id === 'award'); // 頒獎頁和結尾頁都是酒紅
+  for (const s of ['loading', 'login', 'not-ready', ...INTRO, 'board', 'done', 'vote', 'award', 'ending']) $(`#${s}`).hidden = s !== id;
+  document.body.classList.toggle('theme-red', id === 'ending' || id === 'award' || id === 'vote'); // 頒獎頁和結尾頁都是酒紅
   document.body.classList.toggle('theme-green', INTRO.includes(id)); // 開場三頁墨綠、抽籤米白、結尾酒紅
   document.body.classList.toggle('on-title', id === 'intro-0');
   document.body.classList.toggle('dense', id === 'intro-1'); // 規則卡片較寬，收掉兩側裝飾
   // 開場和結束放 We Wish You a Merry Christmas，抽籤過程放 Wintery loop
   if (INTRO.includes(id)) audio.scene('intro');
   else if (id === 'board') audio.scene('main');
-  else if (id === 'done' || id === 'award' || id === 'ending') audio.scene('done');
+  else if (id === 'done' || id === 'vote' || id === 'award' || id === 'ending') audio.scene('done');
 }
 
 /** 目前畫面上看得到的那一區 */
-const visibleSection = () => [...INTRO, 'board', 'done', 'award', 'ending'].map((id) => $(`#${id}`)).find((el) => !el.hidden);
+const visibleSection = () => [...INTRO, 'board', 'done', 'vote', 'award', 'ending'].map((id) => $(`#${id}`)).find((el) => !el.hidden);
 
 function updateUi() {
   const no = $('#no');
@@ -74,14 +76,18 @@ function updateUi() {
   const onEnd = !$('#ending').hidden;
   const onAward = award !== null;
   $('#award-pick').hidden = !onAward || DEMO;
+  const onVote = vote !== null;
+  $('#vote-skip').hidden = !onVote || vote.state === 'closed';
+  $('#vote-reopen').hidden = !onVote || vote.state !== 'closed' || DEMO;
   let label;
   if (inIntro) label = intro < 2 ? '下一頁' : '開始抽籤';
   else if (onEnd) label = '活動結束';
+  else if (onVote) label = vote.busy ? '處理中…' : vote.state === 'open' ? '截止投票' : vote.state === 'closed' ? '頒獎' : '開放投票';
   else if (onAward) label = !award.shown ? (revealing ? (DEMO ? '揭曉中…' : '讀取試算表…') : '揭曉得獎者') : (award.i < AWARDS.length - 1 ? '下一個獎項' : '結尾頁');
-  else if (onDone) label = '頒獎';
+  else if (onDone) label = '投票';
   else label = st.cur ? (upcoming() ? '下一組' : '完成最後一組') : (upcoming() ? '抽出注音' : '已全部抽完');
   $('#next').firstChild.textContent = `${label} `;
-  $('#next').disabled = onEnd || (!inIntro && finished && !onDone && !onAward);
+  $('#next').disabled = onEnd || (!inIntro && finished && !onDone && !onAward && !onVote);
   $('#prev').firstChild.textContent = inIntro || (!st.cur && !st.done.length) ? '上一頁 ' : '上一步 ';
   $('#prev').disabled = intro === 0;
 }
@@ -303,6 +309,64 @@ function startEndingLoop() {
   titleLoop = t;
 }
 
+// ---------- 投票 ----------
+function buildVote() {
+  const open = vote.state === 'open';
+  $('#vote-title').textContent = vote.state === 'closed' ? '投票截止' : '選出今天的三位得獎者';
+  $('#vote-body').hidden = vote.state === 'closed';
+  $('#vote-qr').hidden = DEMO;
+  $('#vote-count').textContent = vote.error || (vote.state === 'closed' ? `共 ${vote.count} 人投票，準備揭曉！`
+    : open ? `已投票 ${vote.count} / ${vote.total} 人` : '正在開放投票…');
+}
+
+/** 開放（open）、截止（close）投票，或只更新人數（status） */
+async function syncVote(op) {
+  const v = vote;
+  if (!v || v.busy) return;
+  v.busy = op !== 'status';
+  updateUi();
+  try {
+    const d = DEMO
+      ? { state: op === 'close' ? 'closed' : 'open', count: Math.min(8, v.count + (op === 'status' ? 1 : 0)), total: 8 }
+      : await api('adminVote', { adminToken: getToken(), op });
+    // 查人數的回應可能比「截止」晚到，不要讓舊狀態蓋掉新的
+    if (op !== 'status' || !v.busy) Object.assign(v, { state: d.state, count: d.count, total: d.total, error: '' });
+  } catch (err) {
+    if (err.status === 401 && vote === v) { vote = null; showLogin(); return; }
+    if (op !== 'status') v.error = `連不上投票系統（${err.message}），可以再按一次，或按「跳過投票」`;
+  }
+  if (op !== 'status') v.busy = false;
+  if (vote !== v) return; // 等待期間已經換頁
+  buildVote();
+  updateUi();
+}
+
+function goVote() {
+  skip();
+  award = null;
+  voteArmed = 0;
+  const v = { state: '', count: 0, total: 0, busy: false, error: '' };
+  vote = v;
+  leaveThen(() => {
+    only('vote');
+    buildVote();
+    updateUi();
+    if (!still()) tl = gsap.timeline().fromTo('#vote > *', { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.12, duration: 0.5, ease: 'power2.out' });
+    // 第一次進來就開放投票；已經截止過就維持截止
+    syncVote('status').then(() => { if (vote === v && v.state !== 'open' && v.state !== 'closed') syncVote('open'); });
+  });
+}
+
+function nextVote() {
+  if (vote.busy) return;
+  if (vote.state === 'closed') { goAward(0); return; }
+  if (vote.state !== 'open') { syncVote('open'); return; }
+  if (Date.now() - voteArmed > 4000) { voteArmed = Date.now(); toast('再按一次就截止投票'); return; }
+  voteArmed = 0;
+  syncVote('close');
+}
+setInterval(() => { if (vote?.state === 'open') syncVote('status'); }, 5000);
+
 // ---------- 頒獎 ----------
 /** 依目前的獎項和是否揭曉，畫出問號卡或得獎者 */
 function buildAward() {
@@ -325,6 +389,7 @@ function buildAward() {
 function goAward(i, shown = false) {
   skip();
   stopTitleLoop();
+  vote = null;
   award = { i, shown };
   leaveThen(() => {
     only('award');
@@ -348,11 +413,13 @@ async function revealAward() {
   const minShake = new Promise((r) => setTimeout(r, still() ? 0 : 700)); // 至少抖一下，製造懸念
   let name = '';
   let failed = null;
+  let dup = false;
   try {
     if (DEMO) throw Object.assign(new Error('demo'), { demo: true });
     const d = await api('adminAwards', { adminToken: getToken() });
     const row = d.awards.find((x) => x.award === AWARDS[i].name) || d.awards[i];
     name = row?.winner || '';
+    dup = !!name && d.awards.some((x) => x !== row && x.winner === name);
   } catch (err) {
     if (err.demo) name = DEMO_WINNERS[i];
     else if (err.status === 401) { shake?.kill(); revealing = false; showLogin(); return; }
@@ -363,6 +430,11 @@ async function revealAward() {
   if (gsap) gsap.set(card, { rotation: 0 });
   revealing = false;
   if (award === null || award.i !== i || award.shown) { updateUi(); return; } // 讀取期間已經換頁
+  if (dup) { // 工作人員手動改名單時可能填到同一個人
+    updateUi();
+    toast(`「${name}」在「頒獎」工作表出現兩次，三個獎項要是不同人，請先修改`);
+    return;
+  }
   if (name) winners[i] = { name };
   else if (!winners[i]?.manual) winners[i] = null; // 試算表清空了，就不要沿用之前讀到的名字
   if (!winners[i]) {
@@ -420,9 +492,10 @@ function renderPicker() {
   const people = chain.slice().sort((a, b) => no(a) - no(b) || a.position - b.position)
     .filter((c) => !q || c.giver.nickname.toLowerCase().includes(q));
   const cur = winners[award.i]?.name;
+  const taken = (c) => winners.some((w, i) => i !== award.i && w?.name === c.giver.nickname); // 三個獎項要是不同人
   const ul = $('#award-ul');
   ul.replaceChildren(...people.map((c) => h('li', {}, h('button', {
-    type: 'button', 'aria-pressed': cur === c.giver.nickname ? 'true' : 'false',
+    type: 'button', disabled: taken(c), 'aria-pressed': cur === c.giver.nickname ? 'true' : 'false',
     onclick: () => {
       winners[award.i] = { name: c.giver.nickname, manual: true };
       saveWinners();
@@ -430,7 +503,7 @@ function renderPicker() {
       if (award.shown) buildAward();
       updateUi();
     },
-  }, h('span', { text: c.giver.nickname }), h('span', { class: 'no', text: no(c) === Infinity ? '未抽' : `No.${no(c)}` })))));
+  }, h('span', { text: c.giver.nickname }), h('span', { class: 'no', text: taken(c) ? '已得獎' : no(c) === Infinity ? '未抽' : `No.${no(c)}` })))));
   if (!people.length) ul.append(h('li', {}, h('span', { class: 'muted', text: '找不到符合的暱稱' })));
 }
 
@@ -464,6 +537,7 @@ function goIntro(n) {
   stopTitleLoop();
   intro = n;
   award = null;
+  vote = null;
   leaveThen(() => {
     only(INTRO[n]);
     if (n === 0) buildTitle(still());
@@ -524,7 +598,8 @@ function next() {
     if (award.i < AWARDS.length - 1) goAward(award.i + 1); else goEnding();
     return;
   }
-  if (!$('#done').hidden) { goAward(0); return; }
+  if (vote !== null) { nextVote(); return; }
+  if (!$('#done').hidden) { goVote(); return; }
   if (st.cur) {
     // 揭曉完這組 → 先回到雪花空白頁，下一次按才抽新的一組（最後一組揭曉完會直接進結束畫面）
     st.done.push(st.cur);
@@ -552,9 +627,10 @@ function prev() {
   if (award !== null) {
     if (award.shown) { award.shown = false; showStatic(); return; } // 已揭曉 → 回到問號卡
     if (award.i > 0) goAward(award.i - 1, true);
-    else { award = null; leaveThen(showDone); } // 第一個獎 → 回到「所有願望都送達了」
+    else goVote(); // 第一個獎 → 回到投票頁
     return;
   }
+  if (vote !== null) { vote = null; leaveThen(showDone); return; } // 投票頁 → 回到「所有願望都送達了」
   if (st.cur) {
     st.fwd.push(st.cur);
     st.cur = null;
@@ -640,6 +716,7 @@ async function load() {
     winners = store.get(`${saveKey}.awards`, []) || [];
     if (!DEMO) api('adminAwards', { adminToken: getToken() }).catch(() => {}); // 先讓試算表建立「頒獎」工作表，工作人員才有地方填
     award = null;
+    vote = null;
     ready = true;
     $('#ctrl').hidden = false;
     // 還沒開始抽的話，先播開場；已經抽到一半（例如重新整理）就直接回到抽籤畫面
@@ -689,6 +766,8 @@ $('#fullscreen').addEventListener('click', toggleFullscreen);
 $('#intro-btn').addEventListener('click', () => goIntro(0));
 $('#mute').addEventListener('click', toggleMute);
 $('#award-pick').addEventListener('click', openPicker);
+$('#vote-skip').addEventListener('click', () => { if (vote && !vote.busy) goAward(0); });
+$('#vote-reopen').addEventListener('click', () => syncVote('open'));
 $('#award-filter').addEventListener('input', renderPicker);
 
 
@@ -703,6 +782,7 @@ $('#reset').addEventListener('click', () => {
   st = { done: [], absent: [], cur: null, fwd: [] };
   intro = null;
   award = null;
+  vote = null;
   winners = [];
   save(); saveWinners(); showStatic();
 });

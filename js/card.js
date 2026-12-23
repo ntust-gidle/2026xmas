@@ -64,6 +64,9 @@ function render() {
     $('i', li).textContent = li.className === 'done' ? '✓' : String(s);
   });
 
+  $('#vote').hidden = card.vote !== 'open';
+  $('#vote-link').href = `vote.html#${token}`;
+
   renderMine();
   renderDraw();
 }
